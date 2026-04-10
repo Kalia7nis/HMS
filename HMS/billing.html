@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing - Hospital Management System</title>
+    <link rel="stylesheet" href="css/style.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body data-page="billing">
+    <nav class="navbar">
+        <div class="navbar-top">
+            <h1>🏥 HMS</h1>
+            <div class="navbar-right">
+                <button id="darkModeToggle" onclick="toggleDarkMode()" class="btn btn-secondary">🌙 Dark Mode</button>
+                <span id="username"></span>
+                <button onclick="handleLogout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        <div class="management-menu">
+            <a href="dashboard.html?v=6" class="menu-link"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="patients.html?v=6" class="menu-link"><i class="fas fa-users"></i> Patients</a>
+            <a href="doctors.html?v=6" class="menu-link"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="appointments.html?v=6" class="menu-link"><i class="fas fa-calendar"></i> Appointments</a>
+            <a href="billing.html?v=6" class="menu-link active"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+            <a href="medical-records.html?v=6" class="menu-link"><i class="fas fa-file-medical"></i> Medical Records</a>
+            <a href="prescriptions.html?v=6" class="menu-link"><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a>
+            <a href="lab-tests.html?v=6" class="menu-link"><i class="fas fa-vials"></i> Lab Tests</a>
+            <a href="rooms.html?v=6" class="menu-link"><i class="fas fa-bed"></i> Rooms & Beds</a>
+            <a href="staff.html?v=6" class="menu-link"><i class="fas fa-stethoscope"></i> Staff</a>
+            <a href="admin-panel.html?v=6" class="menu-link"><i class="fas fa-shield-alt"></i> Admin</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="page-hero">
+                <span class="eyebrow">Finance Desk</span>
+                <h2>Make billing screens feel trusted, structured, and easier to review.</h2>
+                <p>Track service charges, payment status, and due dates in a more polished billing environment built for hospital operations.</p>
+                <div class="hero-tags">
+                    <span><i class="fas fa-file-invoice-dollar"></i> Bill creation</span>
+                    <span><i class="fas fa-wallet"></i> Payment follow-up</span>
+                    <span><i class="fas fa-chart-pie"></i> Revenue visibility</span>
+                </div>
+            </div>
+            <div class="header">
+                <h2>Billing Management</h2>
+                <button class="btn btn-primary" onclick="addBill()">Add New Bill</button>
+            </div>
+
+            <div id="alert" class="alert"></div>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search bills..." onkeyup="searchTable('searchInput', 'billingTable')">
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Bills List</h3>
+                </div>
+                <table id="billingTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Service Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Due Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="billingTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Bill Modal -->
+    <div id="billingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="billingModalTitle">Add New Bill</h2>
+                <button type="button" class="close-btn" onclick="closeBillingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="billingForm">
+                    <input type="hidden" id="billingId">
+
+                    <div class="form-group">
+                        <label for="billingPatient">Patient *</label>
+                        <select id="billingPatient" required>
+                            <option value="">Select Patient</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="billingAppointment">Appointment (Optional)</label>
+                        <select id="billingAppointment">
+                            <option value="">No appointment</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="billingServiceType">Service Type *</label>
+                        <input type="text" id="billingServiceType" placeholder="e.g., Consultation, Surgery, Lab Test" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="billingAmount">Amount *</label>
+                        <input type="number" id="billingAmount" step="0.01" placeholder="0.00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="billingDueDate">Due Date *</label>
+                        <input type="date" id="billingDueDate" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeBillingModal()">Cancel</button>
+                <button type="submit" form="billingForm" class="btn btn-primary">Add Bill</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js?v=3"></script>
+    <script>
+        document.getElementById('username').textContent = 'Admin';
+    </script>
+</body>
+</html>

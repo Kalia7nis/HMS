@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients - Hospital Management System</title>
+    <link rel="stylesheet" href="css/style.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body data-page="patients">
+    <nav class="navbar">
+        <div class="navbar-top">
+            <h1>🏥 HMS</h1>
+            <div class="navbar-right">
+                <button id="darkModeToggle" onclick="toggleDarkMode()" class="btn btn-secondary">🌙 Dark Mode</button>
+                <span id="username"></span>
+                <button onclick="handleLogout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        <div class="management-menu">
+            <a href="dashboard.html?v=6" class="menu-link"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="patients.html?v=6" class="menu-link active"><i class="fas fa-users"></i> Patients</a>
+            <a href="doctors.html?v=6" class="menu-link"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="appointments.html?v=6" class="menu-link"><i class="fas fa-calendar"></i> Appointments</a>
+            <a href="billing.html?v=6" class="menu-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+            <a href="medical-records.html?v=6" class="menu-link"><i class="fas fa-file-medical"></i> Medical Records</a>
+            <a href="prescriptions.html?v=6" class="menu-link"><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a>
+            <a href="lab-tests.html?v=6" class="menu-link"><i class="fas fa-vials"></i> Lab Tests</a>
+            <a href="rooms.html?v=6" class="menu-link"><i class="fas fa-bed"></i> Rooms & Beds</a>
+            <a href="staff.html?v=6" class="menu-link"><i class="fas fa-stethoscope"></i> Staff</a>
+            <a href="admin-panel.html?v=6" class="menu-link"><i class="fas fa-shield-alt"></i> Admin</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="main-content">
+            <div class="page-hero">
+                <span class="eyebrow">Patient Desk</span>
+                <h2>Manage registrations and patient records with less friction.</h2>
+                <p>Search quickly, filter by care details, and keep your intake workflow clean from one focused patient workspace.</p>
+                <div class="hero-tags">
+                    <span><i class="fas fa-user-plus"></i> Fast intake</span>
+                    <span><i class="fas fa-id-card"></i> Profile updates</span>
+                    <span><i class="fas fa-notes-medical"></i> Accurate records</span>
+                </div>
+            </div>
+            <div class="header">
+                <h2>Patients Management</h2>
+                <button class="btn btn-primary" onclick="addPatient()">Add New Patient</button>
+            </div>
+
+            <div id="alert" class="alert"></div>
+
+            <!-- Advanced Search & Filters -->
+            <div class="search-filters">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search by name, email, or phone...">
+                </div>
+                <div class="filter-group">
+                    <label for="genderFilter">Gender:</label>
+                    <select id="genderFilter">
+                        <option value="">All Genders</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="bloodGroupFilter">Blood Group:</label>
+                    <select id="bloodGroupFilter">
+                        <option value="">All Blood Groups</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+                <button id="exportBtn" class="btn btn-secondary">Export to CSV</button>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Patient List <span id="patientCount"></span></h3>
+                </div>
+                <table id="patientTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>First Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Gender</th>
+                            <th>Blood Group</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button id="prevBtn" class="btn btn-secondary" onclick="previousPage()">← Previous</button>
+                <span id="pageInfo">Page 1</span>
+                <button id="nextBtn" class="btn btn-secondary" onclick="nextPage()">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Patient Modal -->
+    <div id="patientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Patient</h2>
+                <button class="close-btn" onclick="closePatientModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="patientForm">
+                    <input type="hidden" id="patientId">
+
+                    <div class="form-group">
+                        <label for="patientFirstName">First Name *</label>
+                        <input type="text" id="patientFirstName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientLastName">Last Name *</label>
+                        <input type="text" id="patientLastName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientEmail">Email *</label>
+                        <input type="email" id="patientEmail" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientPhone">Phone *</label>
+                        <input type="tel" id="patientPhone" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientDOB">Date of Birth *</label>
+                        <input type="date" id="patientDOB" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientGender">Gender *</label>
+                        <select id="patientGender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientBloodGroup">Blood Group</label>
+                        <select id="patientBloodGroup">
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientAddress">Address</label>
+                        <textarea id="patientAddress"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePatientModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="savePatient()">Save Patient</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js?v=3"></script>
+    <script>
+        document.getElementById('username').textContent = 'Admin';
+
+        // Pagination variables
+        let currentPage = 1;
+        let patientsPerPage = 10;
+        let allPatients = [];
+        let filteredPatients = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPatients();
+            setupEventListeners();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('keyup', filterPatients);
+            document.getElementById('genderFilter').addEventListener('change', filterPatients);
+            document.getElementById('bloodGroupFilter').addEventListener('change', filterPatients);
+            document.getElementById('exportBtn').addEventListener('click', exportPatients);
+        }
+
+        // Load patients with pagination
+        function loadPatients() {
+            fetch(`php/api.php?action=get_patients_paginated&limit=1000`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allPatients = data.data;
+                        filteredPatients = allPatients;
+                        displayPatients();
+                        updatePageInfo();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading patients:', error);
+                    // Fallback to old API
+                    fetch('php/api.php?action=get_patients')
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                allPatients = data.data;
+                                filteredPatients = allPatients;
+                                displayPatients();
+                                updatePageInfo();
+                            }
+                        });
+                });
+        }
+
+        // Filter patients based on search and filters
+        function filterPatients() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const genderFilter = document.getElementById('genderFilter').value;
+            const bloodGroupFilter = document.getElementById('bloodGroupFilter').value;
+
+            filteredPatients = allPatients.filter(patient => {
+                const matchesSearch = !searchTerm || 
+                    patient.first_name.toLowerCase().includes(searchTerm) ||
+                    patient.last_name.toLowerCase().includes(searchTerm) ||
+                    (patient.email && patient.email.toLowerCase().includes(searchTerm)) ||
+                    (patient.phone && patient.phone.includes(searchTerm));
+
+                const matchesGender = !genderFilter || patient.gender === genderFilter;
+                const matchesBloodGroup = !bloodGroupFilter || patient.blood_group === bloodGroupFilter;
+
+                return matchesSearch && matchesGender && matchesBloodGroup;
+            });
+
+            currentPage = 1;
+            displayPatients();
+            updatePageInfo();
+        }
+
+        // Display patients
+        function displayPatients() {
+            const tbody = document.getElementById('patientTableBody');
+            tbody.innerHTML = '';
+
+            const start = (currentPage - 1) * patientsPerPage;
+            const end = start + patientsPerPage;
+            const paginatedPatients = filteredPatients.slice(start, end);
+
+            if (paginatedPatients.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No patients found</td></tr>';
+                return;
+            }
+
+            paginatedPatients.forEach(patient => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${patient.patient_id}</td>
+                    <td>${patient.first_name} ${patient.last_name}</td>
+                    <td>${patient.email || 'N/A'}</td>
+                    <td>${patient.phone || 'N/A'}</td>
+                    <td>${patient.gender}</td>
+                    <td>${patient.blood_group || 'N/A'}</td>
+                    <td>
+                        <button class="btn btn-sm" onclick="editPatient(${patient.patient_id})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deletePatient(${patient.patient_id})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('patientCount').textContent = `(${filteredPatients.length} total)`;
+        }
+
+        // Update pagination info
+        function updatePageInfo() {
+            const totalPages = Math.ceil(filteredPatients.length / patientsPerPage);
+            document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages || 1}`;
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+        }
+
+        // Previous page
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                displayPatients();
+                updatePageInfo();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Next page
+        function nextPage() {
+            const totalPages = Math.ceil(filteredPatients.length / patientsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                displayPatients();
+                updatePageInfo();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Export patients to CSV
+        function exportPatients() {
+            let csv = 'ID,First Name,Last Name,Email,Phone,Gender,Blood Group,Date of Birth,Address\n';
+            allPatients.forEach(patient => {
+                csv += `${patient.patient_id},"${patient.first_name}","${patient.last_name}","${patient.email || ''}","${patient.phone || ''}","${patient.gender}","${patient.blood_group || ''}","${patient.date_of_birth || ''}","${(patient.address || '').replace(/"/g, '""')}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'patients_' + new Date().toISOString().slice(0, 10) + '.csv';
+            a.click();
+        }
+
+        // Edit patient
+        function editPatient(patientId) {
+            const patient = allPatients.find(p => p.patient_id === patientId);
+            if (patient) {
+                document.getElementById('patientId').value = patient.patient_id;
+                document.getElementById('patientFirstName').value = patient.first_name;
+                document.getElementById('patientLastName').value = patient.last_name;
+                document.getElementById('patientEmail').value = patient.email;
+                document.getElementById('patientPhone').value = patient.phone;
+                document.getElementById('patientDOB').value = patient.date_of_birth;
+                document.getElementById('patientGender').value = patient.gender;
+                document.getElementById('patientBloodGroup').value = patient.blood_group;
+                document.getElementById('patientAddress').value = patient.address;
+                
+                document.getElementById('modalTitle').textContent = 'Edit Patient';
+                document.getElementById('patientModal').classList.add('show');
+            }
+        }
+
+        // Delete patient
+        function deletePatient(patientId) {
+            if (confirm('Are you sure you want to delete this patient? This action cannot be undone.')) {
+                fetch('php/api.php?action=delete_patient', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ patient_id: patientId })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert('Patient deleted successfully', 'success');
+                        loadPatients();
+                    } else {
+                        showAlert('Error: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Error deleting patient', 'error');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

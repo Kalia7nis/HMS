@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Tests - Hospital Management System</title>
+    <link rel="stylesheet" href="css/style.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body data-page="lab-tests">
+    <nav class="navbar">
+        <div class="navbar-top">
+            <h1>🏥 HMS</h1>
+            <div class="navbar-right">
+                <button id="darkModeToggle" onclick="toggleDarkMode()" class="btn btn-secondary">🌙 Dark Mode</button>
+                <span id="username"></span>
+                <button onclick="handleLogout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        <div class="management-menu">
+            <a href="dashboard.html?v=6" class="menu-link"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="patients.html?v=6" class="menu-link"><i class="fas fa-users"></i> Patients</a>
+            <a href="doctors.html?v=6" class="menu-link"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="appointments.html?v=6" class="menu-link"><i class="fas fa-calendar"></i> Appointments</a>
+            <a href="billing.html?v=6" class="menu-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+            <a href="medical-records.html?v=6" class="menu-link"><i class="fas fa-file-medical"></i> Medical Records</a>
+            <a href="prescriptions.html?v=6" class="menu-link"><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a>
+            <a href="lab-tests.html?v=6" class="menu-link active"><i class="fas fa-vials"></i> Lab Tests</a>
+            <a href="rooms.html?v=6" class="menu-link"><i class="fas fa-bed"></i> Rooms & Beds</a>
+            <a href="staff.html?v=6" class="menu-link"><i class="fas fa-stethoscope"></i> Staff</a>
+            <a href="admin-panel.html?v=6" class="menu-link"><i class="fas fa-shield-alt"></i> Admin</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="header">
+                <h2>🧪 Lab Tests Management</h2>
+                <button onclick="openOrderTestModal()" class="btn btn-primary">+ Order Lab Test</button>
+            </div>
+
+            <div id="alert" class="alert"></div>
+
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search by patient or test name..." class="search-box">
+                <select id="filterStatus" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table id="labTestsTable">
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Doctor Name</th>
+                            <th>Test Name</th>
+                            <th>Test Type</th>
+                            <th>Order Date</th>
+                            <th>Status</th>
+                            <th>Result Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="labTestsTableBody">
+                        <tr><td colspan="8" class="text-center">Loading lab tests...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Lab Test Modal -->
+    <div id="orderTestModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeOrderTestModal()">&times;</span>
+            <h2>Order Lab Test</h2>
+            <form id="orderTestForm">
+                <div class="form-group">
+                    <label for="labPatientId">Patient:</label>
+                    <select id="labPatientId" required>
+                        <option value="">Select Patient</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="labDoctorId">Doctor:</label>
+                    <select id="labDoctorId" required>
+                        <option value="">Select Doctor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="testName">Test Name:</label>
+                    <input type="text" id="testName" placeholder="e.g., Blood Test" required>
+                </div>
+                <div class="form-group">
+                    <label for="testType">Test Type:</label>
+                    <select id="testType" required>
+                        <option value="">Select Type</option>
+                        <option value="Hematology">Hematology</option>
+                        <option value="Biochemistry">Biochemistry</option>
+                        <option value="Imaging">Imaging</option>
+                        <option value="Microbiology">Microbiology</option>
+                        <option value="Pathology">Pathology</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="labOrderDate">Order Date:</label>
+                    <input type="date" id="labOrderDate" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Order Test</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View/Update Test Results Modal -->
+    <div id="viewTestModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeViewTestModal()">&times;</span>
+            <h2>Lab Test Details & Results</h2>
+            <div id="testDetails"></div>
+            <h3>Enter Results</h3>
+            <div class="form-group">
+                <label for="updateTestStatus">Status:</label>
+                <select id="updateTestStatus">
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="resultValue">Result Value:</label>
+                <input type="text" id="resultValue" placeholder="e.g., 120 mg/dL">
+            </div>
+            <div class="form-group">
+                <label for="referenceRange">Reference Range:</label>
+                <input type="text" id="referenceRange" placeholder="e.g., 70-100 mg/dL">
+            </div>
+            <div class="form-group">
+                <label for="resultNotes">Notes:</label>
+                <textarea id="resultNotes" placeholder="Additional notes about the result..."></textarea>
+            </div>
+            <button onclick="updateTestResults()" class="btn btn-primary">Save Results</button>
+        </div>
+    </div>
+
+    <script src="js/script.js?v=2"></script>
+    <script>
+        let currentTestId = null;
+
+        // Set username
+        document.getElementById('username').textContent = 'Admin';
+
+        // Set today's date
+        document.getElementById('labOrderDate').valueAsDate = new Date();
+
+        function loadLabTestPageData() {
+            fetch('php/api.php?action=get_patients')
+                .then(r => r.json())
+                .then(d => {
+                    const select = document.getElementById('labPatientId');
+                    d.data.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p.patient_id;
+                        opt.text = p.first_name + ' ' + p.last_name;
+                        select.appendChild(opt);
+                    });
+                });
+
+            fetch('php/api.php?action=get_doctors')
+                .then(r => r.json())
+                .then(d => {
+                    const select = document.getElementById('labDoctorId');
+                    d.data.forEach(doc => {
+                        const opt = document.createElement('option');
+                        opt.value = doc.doctor_id;
+                        opt.text = doc.first_name + ' ' + doc.last_name;
+                        select.appendChild(opt);
+                    });
+                });
+
+            loadLabTests();
+        }
+
+        function loadLabTests() {
+            fetch('php/api.php?action=get_lab_tests')
+                .then(r => r.json())
+                .then(d => {
+                    const tbody = document.getElementById('labTestsTableBody');
+                    tbody.innerHTML = '';
+                    if (d.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="8" class="text-center">No lab tests found</td></tr>';
+                    } else {
+                        d.data.forEach(t => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${t.patient_first_name} ${t.patient_last_name}</td>
+                                <td>${t.doctor_first_name} ${t.doctor_last_name}</td>
+                                <td>${t.test_name}</td>
+                                <td>${t.test_type}</td>
+                                <td>${t.order_date}</td>
+                                <td><span class="badge badge-${t.status.toLowerCase().replace(' ', '-')}">${t.status}</span></td>
+                                <td>${t.result_date || 'Pending'}</td>
+                                <td>
+                                    <button onclick="viewTest(${t.test_id})" class="btn btn-sm btn-info">View</button>
+                                </td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+                });
+        }
+
+        function openOrderTestModal() {
+            document.getElementById('orderTestModal').style.display = 'block';
+        }
+
+        function closeOrderTestModal() {
+            document.getElementById('orderTestModal').style.display = 'none';
+            document.getElementById('orderTestForm').reset();
+            document.getElementById('labOrderDate').valueAsDate = new Date();
+        }
+
+        function closeViewTestModal() {
+            document.getElementById('viewTestModal').style.display = 'none';
+        }
+
+        function viewTest(id) {
+            currentTestId = id;
+            fetch('php/api.php?action=get_lab_tests')
+                .then(r => r.json())
+                .then(d => {
+                    const t = d.data.find(x => x.test_id == id);
+                    if (t) {
+                        document.getElementById('testDetails').innerHTML = `
+                            <div class="details-container">
+                                <p><strong>Patient:</strong> ${t.patient_first_name} ${t.patient_last_name}</p>
+                                <p><strong>Doctor:</strong> ${t.doctor_first_name} ${t.doctor_last_name}</p>
+                                <p><strong>Test Name:</strong> ${t.test_name}</p>
+                                <p><strong>Test Type:</strong> ${t.test_type}</p>
+                                <p><strong>Order Date:</strong> ${t.order_date}</p>
+                                <p><strong>Current Status:</strong> ${t.status}</p>
+                                <p><strong>Result Value:</strong> ${t.result_value || 'Not entered'}</p>
+                                <p><strong>Reference Range:</strong> ${t.reference_range || 'N/A'}</p>
+                            </div>
+                        `;
+                        document.getElementById('updateTestStatus').value = t.status;
+                        document.getElementById('resultValue').value = t.result_value || '';
+                        document.getElementById('referenceRange').value = t.reference_range || '';
+                        document.getElementById('resultNotes').value = t.result_notes || '';
+                        document.getElementById('viewTestModal').style.display = 'block';
+                    }
+                });
+        }
+
+        function updateTestResults() {
+            const data = {
+                test_id: currentTestId,
+                status: document.getElementById('updateTestStatus').value,
+                result_value: document.getElementById('resultValue').value,
+                reference_range: document.getElementById('referenceRange').value,
+                result_notes: document.getElementById('resultNotes').value
+            };
+
+            fetch('php/api.php?action=update_lab_test', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(d => {
+                showAlert(d.message, d.success ? 'success' : 'error');
+                if (d.success) {
+                    closeViewTestModal();
+                    loadLabTests();
+                }
+            });
+        }
+
+        document.getElementById('orderTestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                patient_id: document.getElementById('labPatientId').value,
+                doctor_id: document.getElementById('labDoctorId').value,
+                test_name: document.getElementById('testName').value,
+                test_type: document.getElementById('testType').value,
+                order_date: document.getElementById('labOrderDate').value
+            };
+
+            fetch('php/api.php?action=add_lab_test', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(d => {
+                showAlert(d.message, d.success ? 'success' : 'error');
+                if (d.success) {
+                    closeOrderTestModal();
+                    loadLabTests();
+                }
+            });
+        });
+
+        // Load data on page load
+        loadLabTestPageData();
+    </script>
+</body>
+</html>

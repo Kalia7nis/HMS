@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rooms & Beds - Hospital Management System</title>
+    <link rel="stylesheet" href="css/style.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body data-page="rooms">
+    <nav class="navbar">
+        <div class="navbar-top">
+            <h1>🏥 HMS</h1>
+            <div class="navbar-right">
+                <button id="darkModeToggle" onclick="toggleDarkMode()" class="btn btn-secondary">🌙 Dark Mode</button>
+                <span id="username"></span>
+                <button onclick="handleLogout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        <div class="management-menu">
+            <a href="dashboard.html?v=6" class="menu-link"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="patients.html?v=6" class="menu-link"><i class="fas fa-users"></i> Patients</a>
+            <a href="doctors.html?v=6" class="menu-link"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="appointments.html?v=6" class="menu-link"><i class="fas fa-calendar"></i> Appointments</a>
+            <a href="billing.html?v=6" class="menu-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+            <a href="medical-records.html?v=6" class="menu-link"><i class="fas fa-file-medical"></i> Medical Records</a>
+            <a href="prescriptions.html?v=6" class="menu-link"><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a>
+            <a href="lab-tests.html?v=6" class="menu-link"><i class="fas fa-vials"></i> Lab Tests</a>
+            <a href="rooms.html?v=6" class="menu-link active"><i class="fas fa-bed"></i> Rooms & Beds</a>
+            <a href="staff.html?v=6" class="menu-link"><i class="fas fa-stethoscope"></i> Staff</a>
+            <a href="admin-panel.html?v=6" class="menu-link"><i class="fas fa-shield-alt"></i> Admin</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="header">
+                <h2>🏨 Room & Bed Management</h2>
+                <button onclick="openAddRoomModal()" class="btn btn-primary">+ Add Room</button>
+                <button onclick="openAllocateRoomModal()" class="btn btn-success">+ Allocate Bed</button>
+            </div>
+
+            <div id="alert" class="alert"></div>
+
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab(event, 'roomsTab')">Rooms</button>
+                <button class="tab-button" onclick="switchTab(event, 'allocationsTab')">Bed Allocations</button>
+            </div>
+
+            <!-- Rooms Tab -->
+            <div id="roomsTab" class="tab-content active">
+                <div class="search-container">
+                    <input type="text" id="searchRooms" placeholder="Search by room number..." class="search-box">
+                    <select id="filterRoomType" class="filter-select">
+                        <option value="">All Types</option>
+                        <option value="General">General</option>
+                        <option value="ICU">ICU</option>
+                        <option value="Isolation">Isolation</option>
+                        <option value="Operation Theater">Operation Theater</option>
+                    </select>
+                    <select id="filterRoomStatus" class="filter-select">
+                        <option value="">All Status</option>
+                        <option value="Available">Available</option>
+                        <option value="Partially Occupied">Partially Occupied</option>
+                        <option value="Full">Full</option>
+                        <option value="Maintenance">Maintenance</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table id="roomsTable">
+                        <thead>
+                            <tr>
+                                <th>Room Number</th>
+                                <th>Floor</th>
+                                <th>Type</th>
+                                <th>Department</th>
+                                <th>Total Beds</th>
+                                <th>Occupied</th>
+                                <th>Available</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roomsTableBody">
+                            <tr><td colspan="9" class="text-center">Loading rooms...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Allocations Tab -->
+            <div id="allocationsTab" class="tab-content">
+                <div class="search-container">
+                    <input type="text" id="searchAllocations" placeholder="Search by patient name..." class="search-box">
+                    <select id="filterAllocationStatus" class="filter-select">
+                        <option value="">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Discharged">Discharged</option>
+                        <option value="Transferred">Transferred</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table id="allocationsTable">
+                        <thead>
+                            <tr>
+                                <th>Patient Name</th>
+                                <th>Room Number</th>
+                                <th>Bed Number</th>
+                                <th>Admission Date</th>
+                                <th>Discharge Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allocationsTableBody">
+                            <tr><td colspan="7" class="text-center">Loading allocations...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Room Modal -->
+    <div id="addRoomModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddRoomModal()">&times;</span>
+            <h2>Add New Room</h2>
+            <form id="addRoomForm">
+                <div class="form-group">
+                    <label for="roomNumber">Room Number:</label>
+                    <input type="text" id="roomNumber" placeholder="e.g., 101" required>
+                </div>
+                <div class="form-group">
+                    <label for="floorNumber">Floor Number:</label>
+                    <input type="number" id="floorNumber" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="roomType">Room Type:</label>
+                    <select id="roomType" required>
+                        <option value="">Select Type</option>
+                        <option value="General">General</option>
+                        <option value="ICU">ICU</option>
+                        <option value="Isolation">Isolation</option>
+                        <option value="Operation Theater">Operation Theater</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="bedCount">Number of Beds:</label>
+                    <input type="number" id="bedCount" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="roomDepartment">Department (Optional):</label>
+                    <select id="roomDepartment">
+                        <option value="">Select Department</option>
+                        <option value="1">Cardiology</option>
+                        <option value="2">Neurology</option>
+                        <option value="3">Orthopedics</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Room</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Allocate Room Modal -->
+    <div id="allocateRoomModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAllocateRoomModal()">&times;</span>
+            <h2>Allocate Bed to Patient</h2>
+            <form id="allocateRoomForm">
+                <div class="form-group">
+                    <label for="allocPatientId">Patient:</label>
+                    <select id="allocPatientId" required>
+                        <option value="">Select Patient</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="allocRoomId">Room:</label>
+                    <select id="allocRoomId" required>
+                        <option value="">Select Room</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="bedNumberInput">Bed Number:</label>
+                    <input type="number" id="bedNumberInput" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Allocate Bed</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js?v=2"></script>
+    <script>
+        let currentRoomId = null;
+        let currentAllocationId = null;
+        let currentRooms = [];
+
+        // Set username
+        document.getElementById('username').textContent = 'Admin';
+
+        function switchTab(evt, tabName) {
+            var i, tabcontent, tabbuttons;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            tabbuttons = document.getElementsByClassName("tab-button");
+            for (i = 0; i < tabbuttons.length; i++) {
+                tabbuttons[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        function loadRoomsPageData() {
+            loadRooms();
+            loadAllocations();
+
+            // Load patients for allocation form
+            fetch('php/api.php?action=get_patients')
+                .then(r => r.json())
+                .then(d => {
+                    const select = document.getElementById('allocPatientId');
+                    d.data.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p.patient_id;
+                        opt.text = p.first_name + ' ' + p.last_name;
+                        select.appendChild(opt);
+                    });
+                });
+        }
+
+        function loadRooms() {
+            fetch('php/api.php?action=get_rooms')
+                .then(r => r.json())
+                .then(d => {
+                    currentRooms = d.data || [];
+                    const tbody = document.getElementById('roomsTableBody');
+                    tbody.innerHTML = '';
+                    if (currentRooms.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="9" class="text-center">No rooms found</td></tr>';
+                    } else {
+                        currentRooms.forEach(room => {
+                            const available = room.bed_count - room.occupied_beds;
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${room.room_number}</td>
+                                <td>${room.floor_number}</td>
+                                <td>${room.room_type}</td>
+                                <td>${room.dept_name || 'N/A'}</td>
+                                <td>${room.bed_count}</td>
+                                <td>${room.occupied_beds}</td>
+                                <td>${available}</td>
+                                <td><span class="badge badge-${room.status.toLowerCase().replace(' ', '-')}">${room.status}</span></td>
+                                <td>
+                                    <button onclick="editRoom(${room.room_id})" class="btn btn-sm btn-info">Edit</button>
+                                </td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+
+                    // Populate allocation room dropdown
+                    const roomSelect = document.getElementById('allocRoomId');
+                    roomSelect.innerHTML = '<option value="">Select Room</option>';
+                    currentRooms.forEach(room => {
+                        if (room.status !== 'Full') {
+                            const opt = document.createElement('option');
+                            opt.value = room.room_id;
+                            opt.text = room.room_number + ' (' + room.status + ')';
+                            roomSelect.appendChild(opt);
+                        }
+                    });
+                });
+        }
+
+        function loadAllocations() {
+            fetch('php/api.php?action=get_room_allocations')
+                .then(r => r.json())
+                .then(d => {
+                    const tbody = document.getElementById('allocationsTableBody');
+                    tbody.innerHTML = '';
+                    if (d.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center">No allocations found</td></tr>';
+                    } else {
+                        d.data.forEach(alloc => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${alloc.patient_first_name} ${alloc.patient_last_name}</td>
+                                <td>${alloc.room_number}</td>
+                                <td>${alloc.bed_number}</td>
+                                <td>${alloc.admission_date}</td>
+                                <td>${alloc.discharge_date || 'Active'}</td>
+                                <td><span class="badge badge-${alloc.status.toLowerCase()}">${alloc.status}</span></td>
+                                <td>
+                                    ${alloc.status === 'Active' ? '<button onclick="dischargePatient(' + alloc.allocation_id + ')" class="btn btn-sm btn-warning">Discharge</button>' : ''}
+                                </td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+                });
+        }
+
+        function openAddRoomModal() {
+            currentRoomId = null;
+            document.querySelector('#addRoomModal h2').textContent = 'Add New Room';
+            document.querySelector('#addRoomForm button[type="submit"]').textContent = 'Add Room';
+            document.getElementById('addRoomForm').reset();
+            document.getElementById('addRoomModal').style.display = 'block';
+        }
+
+        function closeAddRoomModal() {
+            document.getElementById('addRoomModal').style.display = 'none';
+            document.getElementById('addRoomForm').reset();
+            currentRoomId = null;
+            document.querySelector('#addRoomModal h2').textContent = 'Add New Room';
+            document.querySelector('#addRoomForm button[type="submit"]').textContent = 'Add Room';
+        }
+
+        function openAllocateRoomModal() {
+            document.getElementById('allocateRoomModal').style.display = 'block';
+        }
+
+        function closeAllocateRoomModal() {
+            document.getElementById('allocateRoomModal').style.display = 'none';
+            document.getElementById('allocateRoomForm').reset();
+        }
+
+        function editRoom(roomId) {
+            const room = currentRooms.find(r => Number(r.room_id) === Number(roomId));
+            if (!room) {
+                showAlert('Room not found', 'error');
+                return;
+            }
+
+            currentRoomId = room.room_id;
+            document.getElementById('roomNumber').value = room.room_number;
+            document.getElementById('floorNumber').value = room.floor_number;
+            document.getElementById('roomType').value = room.room_type;
+            document.getElementById('bedCount').value = room.bed_count;
+            document.getElementById('roomDepartment').value = room.department_id || '';
+            document.querySelector('#addRoomModal h2').textContent = 'Edit Room';
+            document.querySelector('#addRoomForm button[type="submit"]').textContent = 'Update Room';
+            document.getElementById('addRoomModal').style.display = 'block';
+        }
+
+        function dischargePatient(allocationId) {
+            if (confirm('Are you sure you want to discharge this patient?')) {
+                fetch('php/api.php?action=discharge_patient', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({allocation_id: allocationId})
+                })
+                .then(r => r.json())
+                .then(d => {
+                    showAlert(d.message, d.success ? 'success' : 'error');
+                    if (d.success) {
+                        loadAllocations();
+                        loadRooms();
+                    }
+                });
+            }
+        }
+
+        document.getElementById('addRoomForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                room_number: document.getElementById('roomNumber').value,
+                floor_number: document.getElementById('floorNumber').value,
+                room_type: document.getElementById('roomType').value,
+                bed_count: document.getElementById('bedCount').value,
+                department_id: document.getElementById('roomDepartment').value || null
+            };
+
+            const existingRoom = currentRooms.find(r => Number(r.room_id) === Number(currentRoomId));
+            const isEdit = !!currentRoomId;
+            if (isEdit) {
+                data.room_id = currentRoomId;
+                data.occupied_beds = existingRoom ? existingRoom.occupied_beds : 0;
+                data.status = existingRoom ? existingRoom.status : 'Available';
+            }
+
+            fetch(`php/api.php?action=${isEdit ? 'update_room' : 'add_room'}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(d => {
+                showAlert(d.message, d.success ? 'success' : 'error');
+                if (d.success) {
+                    closeAddRoomModal();
+                    loadRooms();
+                }
+            });
+        });
+
+        document.getElementById('allocateRoomForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                patient_id: document.getElementById('allocPatientId').value,
+                room_id: document.getElementById('allocRoomId').value,
+                bed_number: document.getElementById('bedNumberInput').value
+            };
+
+            fetch('php/api.php?action=allocate_room', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(d => {
+                showAlert(d.message, d.success ? 'success' : 'error');
+                if (d.success) {
+                    closeAllocateRoomModal();
+                    loadAllocations();
+                    loadRooms();
+                }
+            });
+        });
+
+        // Load data on page load
+        loadRoomsPageData();
+    </script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescriptions - Hospital Management System</title>
+    <link rel="stylesheet" href="css/style.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body data-page="prescriptions">
+    <nav class="navbar">
+        <div class="navbar-top">
+            <h1>🏥 HMS</h1>
+            <div class="navbar-right">
+                <button id="darkModeToggle" onclick="toggleDarkMode()" class="btn btn-secondary">🌙 Dark Mode</button>
+                <span id="username"></span>
+                <button onclick="handleLogout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        <div class="management-menu">
+            <a href="dashboard.html?v=6" class="menu-link"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="patients.html?v=6" class="menu-link"><i class="fas fa-users"></i> Patients</a>
+            <a href="doctors.html?v=6" class="menu-link"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="appointments.html?v=6" class="menu-link"><i class="fas fa-calendar"></i> Appointments</a>
+            <a href="billing.html?v=6" class="menu-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+            <a href="medical-records.html?v=6" class="menu-link"><i class="fas fa-file-medical"></i> Medical Records</a>
+            <a href="prescriptions.html?v=6" class="menu-link active"><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a>
+            <a href="lab-tests.html?v=6" class="menu-link"><i class="fas fa-vials"></i> Lab Tests</a>
+            <a href="rooms.html?v=6" class="menu-link"><i class="fas fa-bed"></i> Rooms & Beds</a>
+            <a href="staff.html?v=6" class="menu-link"><i class="fas fa-stethoscope"></i> Staff</a>
+            <a href="admin-panel.html?v=6" class="menu-link"><i class="fas fa-shield-alt"></i> Admin</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="header">
+                <h2>📋 Prescription Management</h2>
+                <button onclick="openAddPrescriptionModal()" class="btn btn-primary">+ Add Prescription</button>
+            </div>
+
+            <div id="alert" class="alert"></div>
+
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search by patient or medication..." class="search-box">
+                <select id="filterStatus" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Expired">Expired</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table id="prescriptionsTable">
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Doctor Name</th>
+                            <th>Medication</th>
+                            <th>Dosage</th>
+                            <th>Frequency</th>
+                            <th>Duration</th>
+                            <th>Issue Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prescriptionsTableBody">
+                        <tr><td colspan="9" class="text-center">Loading prescriptions...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Prescription Modal -->
+    <div id="prescriptionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePrescriptionModal()">&times;</span>
+            <h2>Add Prescription</h2>
+            <form id="prescriptionForm">
+                <div class="form-group">
+                    <label for="prescPatientId">Patient:</label>
+                    <select id="prescPatientId" required>
+                        <option value="">Select Patient</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="prescDoctorId">Doctor:</label>
+                    <select id="prescDoctorId" required>
+                        <option value="">Select Doctor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="medicationName">Medication Name:</label>
+                    <input type="text" id="medicationName" required>
+                </div>
+                <div class="form-group">
+                    <label for="dosage">Dosage:</label>
+                    <input type="text" id="dosage" placeholder="e.g., 500mg" required>
+                </div>
+                <div class="form-group">
+                    <label for="frequency">Frequency:</label>
+                    <input type="text" id="frequency" placeholder="e.g., Twice daily" required>
+                </div>
+                <div class="form-group">
+                    <label for="duration">Duration:</label>
+                    <input type="text" id="duration" placeholder="e.g., 7 days" required>
+                </div>
+                <div class="form-group">
+                    <label for="instructions">Instructions:</label>
+                    <textarea id="instructions" placeholder="Special instructions for patient..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="prescIssueDate">Issue Date:</label>
+                    <input type="date" id="prescIssueDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="prescExpiryDate">Expiry Date:</label>
+                    <input type="date" id="prescExpiryDate">
+                </div>
+                <button type="submit" class="btn btn-primary">Save Prescription</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Prescription Modal -->
+    <div id="viewPrescriptionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeViewPrescriptionModal()">&times;</span>
+            <h2>Prescription Details</h2>
+            <div id="prescriptionDetails"></div>
+            <div class="form-group">
+                <label for="updatePrescStatus">Status:</label>
+                <select id="updatePrescStatus">
+                    <option value="Active">Active</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Expired">Expired</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+            <button onclick="updatePrescriptionStatus()" class="btn btn-primary">Update Status</button>
+            <button onclick="deletePrescription()" class="btn btn-danger">Delete</button>
+        </div>
+    </div>
+
+    <script src="js/script.js?v=2"></script>
+    <script>
+        let currentPrescriptionId = null;
+
+        // Set username
+        document.getElementById('username').textContent = 'Admin';
+
+        // Set today's date
+        document.getElementById('prescIssueDate').valueAsDate = new Date();
+
+        // Load patients and doctors on page load
+        function loadPrescriptionPageData() {
+            fetch('php/api.php?action=get_patients')
+                .then(r => r.json())
+                .then(d => {
+                    const select = document.getElementById('prescPatientId');
+                    d.data.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p.patient_id;
+                        opt.text = p.first_name + ' ' + p.last_name;
+                        select.appendChild(opt);
+                    });
+                });
+
+            fetch('php/api.php?action=get_doctors')
+                .then(r => r.json())
+                .then(d => {
+                    const select = document.getElementById('prescDoctorId');
+                    d.data.forEach(doc => {
+                        const opt = document.createElement('option');
+                        opt.value = doc.doctor_id;
+                        opt.text = doc.first_name + ' ' + doc.last_name;
+                        select.appendChild(opt);
+                    });
+                });
+
+            loadPrescriptions();
+        }
+
+        function loadPrescriptions() {
+            fetch('php/api.php?action=get_prescriptions')
+                .then(r => r.json())
+                .then(d => {
+                    const tbody = document.getElementById('prescriptionsTableBody');
+                    tbody.innerHTML = '';
+                    if (d.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="9" class="text-center">No prescriptions found</td></tr>';
+                    } else {
+                        d.data.forEach(p => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${p.patient_first_name} ${p.patient_last_name}</td>
+                                <td>${p.doctor_first_name} ${p.doctor_last_name}</td>
+                                <td>${p.medication_name}</td>
+                                <td>${p.dosage}</td>
+                                <td>${p.frequency}</td>
+                                <td>${p.duration}</td>
+                                <td>${p.issue_date}</td>
+                                <td><span class="badge badge-${p.status.toLowerCase()}">${p.status}</span></td>
+                                <td>
+                                    <button onclick="viewPrescription(${p.prescription_id})" class="btn btn-sm btn-info">View</button>
+                                </td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+                });
+        }
+
+        function openAddPrescriptionModal() {
+            document.getElementById('prescriptionModal').style.display = 'block';
+        }
+
+        function closePrescriptionModal() {
+            document.getElementById('prescriptionModal').style.display = 'none';
+            document.getElementById('prescriptionForm').reset();
+            document.getElementById('prescIssueDate').valueAsDate = new Date();
+        }
+
+        function closeViewPrescriptionModal() {
+            document.getElementById('viewPrescriptionModal').style.display = 'none';
+        }
+
+        function viewPrescription(id) {
+            currentPrescriptionId = id;
+            fetch('php/api.php?action=get_prescriptions')
+                .then(r => r.json())
+                .then(d => {
+                    const p = d.data.find(x => x.prescription_id == id);
+                    if (p) {
+                        document.getElementById('prescriptionDetails').innerHTML = `
+                            <div class="details-container">
+                                <p><strong>Patient:</strong> ${p.patient_first_name} ${p.patient_last_name}</p>
+                                <p><strong>Doctor:</strong> ${p.doctor_first_name} ${p.doctor_last_name}</p>
+                                <p><strong>Medication:</strong> ${p.medication_name}</p>
+                                <p><strong>Dosage:</strong> ${p.dosage}</p>
+                                <p><strong>Frequency:</strong> ${p.frequency}</p>
+                                <p><strong>Duration:</strong> ${p.duration}</p>
+                                <p><strong>Instructions:</strong> ${p.instructions || 'N/A'}</p>
+                                <p><strong>Issue Date:</strong> ${p.issue_date}</p>
+                                <p><strong>Expiry Date:</strong> ${p.expiry_date || 'N/A'}</p>
+                            </div>
+                        `;
+                        document.getElementById('updatePrescStatus').value = p.status;
+                        document.getElementById('viewPrescriptionModal').style.display = 'block';
+                    }
+                });
+        }
+
+        function updatePrescriptionStatus() {
+            const status = document.getElementById('updatePrescStatus').value;
+            fetch('php/api.php?action=update_prescription', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({prescription_id: currentPrescriptionId, status: status})
+            })
+            .then(r => r.json())
+            .then(d => {
+                showAlert(d.message, d.success ? 'success' : 'error');
+                if (d.success) {
+                    closeViewPrescriptionModal();
+                    loadPrescriptions();
+                }
+            });
+        }
+
+        function deletePrescription() {
+            if (confirm('Are you sure you want to delete this prescription?')) {
+                fetch('php/api.php?action=delete_prescription', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({prescription_id: currentPrescriptionId})
+                })
+                .then(r => r.json())
+                .then(d => {
+                    showAlert(d.message, d.success ? 'success' : 'error');
+                    if (d.success) {
+                        closeViewPrescriptionModal();
+                        loadPrescriptions();
+                    }
+                });
+            }
+        }
+
+        document.getElementById('prescriptionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                medical_record_id: 1,
+                patient_id: document.getElementById('prescPatientId').value,
+                doctor_id: document.getElementById('prescDoctorId').value,
+                medication_name: document.getElementById('medicationName').value,
+                dosage: document.getElementById('dosage').value,
+                frequency: document.getElementById('frequency').value,
+                duration: document.getElementById('duration').value,
+                instructions: document.getElementById('instructions').value,
+                issue_date: document.getElementById('prescIssueDate').value,
+                expiry_date: document.getElementById('prescExpiryDate').value
+            };
+
+            fetch('php/api.php?action=add_prescription', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(r => r.json())
+            .then(d => {
+                showAlert(d.message, d.success ? 'success' : 'error');
+                if (d.success) {
+                    closePrescriptionModal();
+                    loadPrescriptions();
+                }
+            });
+        });
+
+        // Load data on page load
+        loadPrescriptionPageData();
+    </script>
+</body>
+</html>

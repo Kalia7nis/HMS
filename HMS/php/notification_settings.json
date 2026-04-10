@@ -1,0 +1,9 @@
+{
+    "enabled": true,
+    "provider": "twilio",
+    "channel": "sms",
+    "twilio_account_sid": "AC_TEST",
+    "twilio_auth_token": "TOKEN_TEST",
+    "twilio_sms_from": "+1234567890",
+    "twilio_whatsapp_from": "whatsapp:+14155238886"
+}

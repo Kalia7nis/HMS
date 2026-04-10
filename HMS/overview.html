@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMS - Project Overview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .section h3 {
+            color: #764ba2;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-card {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .feature-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .feature-card ul {
+            margin-left: 20px;
+        }
+        
+        .feature-card li {
+            margin: 8px 0;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            font-size: 1em;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .code-block {
+            background: #f4f4f4;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .files {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .files ul {
+            margin-left: 20px;
+        }
+        
+        .files li {
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        
+        .files-category {
+            margin-bottom: 20px;
+        }
+        
+        .footer {
+            background: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #ddd;
+            color: #666;
+        }
+        
+        .status {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Hospital Management System</h1>
+            <p>A Complete Web-Based Healthcare Management Solution</p>
+            <span class="status">✓ Production Ready</span>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2>Welcome to HMS</h2>
+                <p>This is a comprehensive Hospital Management System built with modern web technologies. It provides an integrated platform for managing patients, doctors, appointments, medical records, and billing.</p>
+                
+                <div class="button-group">
+                    <a href="index.html" class="btn btn-primary">🔐 Go to Login</a>
+                    <a href="README.md" class="btn btn-secondary">📖 View Documentation</a>
+                    <a href="SETUP.md" class="btn btn-secondary">⚙️ Setup Guide</a>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Key Features</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>👥 Patient Management</h4>
+                        <ul>
+                            <li>Add/Edit/Delete patients</li>
+                            <li>Store medical history</li>
+                            <li>Track blood group & health info</li>
+                            <li>Search & filter patients</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>👨‍⚕️ Doctor Management</h4>
+                        <ul>
+                            <li>Manage doctor profiles</li>
+                            <li>Track specializations</li>
+                            <li>Monitor availability</li>
+                            <li>License verification</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>📅 Appointment System</h4>
+                        <ul>
+                            <li>Schedule appointments</li>
+                            <li>Track appointment status</li>
+                            <li>View appointment history</li>
+                            <li>Manage cancellations</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>📋 Medical Records</h4>
+                        <ul>
+                            <li>Store diagnoses</li>
+                            <li>Record treatments</li>
+                            <li>Manage prescriptions</li>
+                            <li>Add clinical notes</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>💰 Billing System</h4>
+                        <ul>
+                            <li>Generate bills</li>
+                            <li>Track payments</li>
+                            <li>Monitor overdue bills</li>
+                            <li>Service type tracking</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>📊 Dashboard</h4>
+                        <ul>
+                            <li>System statistics</li>
+                            <li>Quick overview</li>
+                            <li>Real-time metrics</li>
+                            <li>Performance tracking</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Quick Start</h2>
+                <h3>1. Database Setup</h3>
+                <p>Import the database schema:</p>
+                <div class="code-block">
+                    mysql -u root -p < database.sql
+                </div>
+                
+                <h3>2. Configure Connection</h3>
+                <p>Update database credentials in <code>php/config.php</code>:</p>
+                <div class="code-block">
+define('DB_SERVER', 'localhost');<br>
+define('DB_USERNAME', 'root');<br>
+define('DB_PASSWORD', 'your_password');<br>
+define('DB_NAME', 'hms_db');
+                </div>
+                
+                <h3>3. Deploy Files</h3>
+                <p>Copy all files to your web server directory</p>
+                
+                <h3>4. Access Application</h3>
+                <div class="code-block">
+                    http://localhost/HMS/index.html
+                </div>
+                
+                <h3>5. Login</h3>
+                <p>Default credentials:</p>
+                <div class="code-block">
+                    Username: admin<br>
+                    Password: admin
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Project Structure</h2>
+                <div class="files">
+                    <div class="files-category">
+                        <strong>📄 HTML Pages</strong>
+                        <ul>
+                            <li>index.html - Login page</li>
+                            <li>dashboard.html - Main dashboard</li>
+                            <li>patients.html - Patient management</li>
+                            <li>doctors.html - Doctor management</li>
+                            <li>appointments.html - Appointment scheduling</li>
+                            <li>medical-records.html - Medical records</li>
+                            <li>billing.html - Billing management</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="files-category">
+                        <strong>🎨 Styling & Scripts</strong>
+                        <ul>
+                            <li>css/style.css - Main stylesheet</li>
+                            <li>js/script.js - Frontend JavaScript</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="files-category">
+                        <strong>⚙️ Backend</strong>
+                        <ul>
+                            <li>php/config.php - Database configuration</li>
+                            <li>php/api.php - API endpoints</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="files-category">
+                        <strong>📚 Documentation</strong>
+                        <ul>
+                            <li>README.md - Full documentation</li>
+                            <li>SETUP.md - Setup instructions</li>
+                            <li>IMPORTANT_NOTES.md - Important information</li>
+                            <li>API_EXAMPLES.md - API usage examples</li>
+                            <li>database.sql - Database schema</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Technology Stack</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>Frontend</h4>
+                        <ul>
+                            <li>HTML5</li>
+                            <li>CSS3</li>
+                            <li>JavaScript (ES6+)</li>
+                            <li>Responsive Design</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>Backend</h4>
+                        <ul>
+                            <li>PHP 7.4+</li>
+                            <li>RESTful API</li>
+                            <li>JSON responses</li>
+                            <li>Session management</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <h4>Database</h4>
+                        <ul>
+                            <li>MySQL 5.7+</li>
+                            <li>Relational schema</li>
+                            <li>Data integrity</li>
+                            <li>Query optimization</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Browser Compatibility</h2>
+                <p>✓ Chrome 90+  |  ✓ Firefox 88+  |  ✓ Safari 14+  |  ✓ Edge 90+  |  ✓ Mobile Browsers</p>
+            </div>
+            
+            <div class="section">
+                <h2>System Requirements</h2>
+                <ul>
+                    <li>PHP 7.4 or higher</li>
+                    <li>MySQL 5.7 or higher (MariaDB 10.2+)</li>
+                    <li>Web server (Apache/Nginx)</li>
+                    <li>512 MB RAM minimum</li>
+                    <li>50 MB disk space</li>
+                </ul>
+            </div>
+            
+            <div class="section">
+                <h2>Default Login Credentials</h2>
+                <div class="code-block" style="background: #fff3cd; border-left: 4px solid #FFC107;">
+                    Username: <strong>admin</strong><br>
+                    Password: <strong>admin</strong><br>
+                    <br>
+                    ⚠️ <strong>IMPORTANT:</strong> Change the default password immediately in production!
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Next Steps</h2>
+                <ol>
+                    <li>Review the README.md for complete documentation</li>
+                    <li>Follow SETUP.md for detailed installation instructions</li>
+                    <li>Check API_EXAMPLES.md for API usage examples</li>
+                    <li>Read IMPORTANT_NOTES.md for security and deployment information</li>
+                    <li>Deploy to your web server</li>
+                    <li>Test all features</li>
+                    <li>Configure regular backups</li>
+                    <li>Monitor system performance</li>
+                </ol>
+            </div>
+            
+            <div class="section">
+                <h2>Support & Resources</h2>
+                <div class="button-group">
+                    <a href="README.md" class="btn btn-secondary">📖 Documentation</a>
+                    <a href="SETUP.md" class="btn btn-secondary">⚙️ Setup Guide</a>
+                    <a href="API_EXAMPLES.md" class="btn btn-secondary">💻 API Examples</a>
+                    <a href="IMPORTANT_NOTES.md" class="btn btn-secondary">⚠️ Important Notes</a>
+                    <a href="index.html" class="btn btn-primary">🔐 Go to Login</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Hospital Management System v1.0 | Created with ❤️ | Production Ready</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">© 2026 HMS. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Shifts - HMS</title>
+    <link rel="stylesheet" href="css/style.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-top">
+            <h1>🏥 HMS</h1>
+            <div class="navbar-right">
+                <button id="darkModeToggle" onclick="toggleDarkMode()" class="btn btn-secondary">🌙 Dark Mode</button>
+                <span id="username"></span>
+                <button onclick="handleLogout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        <div class="management-menu">
+            <a href="dashboard.html?v=6" class="menu-link"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="patients.html?v=6" class="menu-link"><i class="fas fa-users"></i> Patients</a>
+            <a href="doctors.html?v=6" class="menu-link"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="appointments.html?v=6" class="menu-link"><i class="fas fa-calendar"></i> Appointments</a>
+            <a href="billing.html?v=6" class="menu-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+            <a href="medical-records.html?v=6" class="menu-link"><i class="fas fa-file-medical"></i> Records</a>
+            <a href="staff.html?v=6" class="menu-link"><i class="fas fa-stethoscope"></i> Staff</a>
+            <a href="admin-panel.html?v=6" class="menu-link"><i class="fas fa-shield-alt"></i> Admin</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Staff Shifts Management</h1>
+        <p class="subtitle">Create and manage staff work schedules</p>
+
+        <!-- Add New Shift Form -->
+        <div class="form-section">
+            <h2>Add New Shift</h2>
+            <form id="shiftForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="staffSelect">Select Staff Member:</label>
+                        <select id="staffSelect" required>
+                            <option value="">-- Choose Staff --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="shiftName">Shift Name:</label>
+                        <input type="text" id="shiftName" placeholder="e.g., Morning Shift" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="shiftDate">Shift Date:</label>
+                        <input type="date" id="shiftDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="startTime">Start Time:</label>
+                        <input type="time" id="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="endTime">End Time:</label>
+                        <input type="time" id="endTime" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Add Shift</button>
+            </form>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label for="staffFilter">Filter by Staff:</label>
+                <select id="staffFilter">
+                    <option value="">All Staff</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="dateFilter">Filter by Date:</label>
+                <input type="date" id="dateFilter">
+            </div>
+            <button id="refreshBtn" class="btn btn-secondary">Refresh</button>
+        </div>
+
+        <!-- Shifts Table -->
+        <div class="table-responsive">
+            <table id="shiftsTable">
+                <thead>
+                    <tr>
+                        <th>Staff Member</th>
+                        <th>Shift Name</th>
+                        <th>Date</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Duration</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="shiftsList">
+                    <tr><td colspan="7">Loading shifts...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <button id="prevBtn" class="btn">Previous</button>
+            <span id="pageInfo">Page 1</span>
+            <button id="nextBtn" class="btn">Next</button>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Edit Shift</h2>
+            <form id="editForm">
+                <input type="hidden" id="editShiftId">
+                <div class="form-group">
+                    <label for="editShiftName">Shift Name:</label>
+                    <input type="text" id="editShiftName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editStartTime">Start Time:</label>
+                    <input type="time" id="editStartTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEndTime">End Time:</label>
+                    <input type="time" id="editEndTime" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .form-section {
+            background-color: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-color, #007bff);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        .filters-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            min-width: 150px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            margin: 5% auto;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .close {
+            color: var(--text-primary);
+            float: right;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--accent-color, #007bff);
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #c82333;
+        }
+
+        .btn-edit {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .btn-edit:hover {
+            background-color: #ffb300;
+        }
+
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-section {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .filter-group select,
+            .filter-group input {
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 0.5rem !important;
+            }
+        }
+    </style>
+
+    <script>
+        let allShifts = [];
+        let allStaff = [];
+        let currentPage = 0;
+        let shiftsPerPage = 10;
+
+        // Initialize dark mode
+        function initializeDarkMode() {
+            const isDark = localStorage.getItem('darkMode') === 'true';
+            if (isDark) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkModeToggle').innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            document.getElementById('darkModeToggle').innerHTML = isDark ? 
+                '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        }
+
+        // Load staff
+        function loadStaff() {
+            fetch('php/api.php?action=get_staff')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allStaff = data.data;
+                        populateStaffSelects();
+                    }
+                })
+                .catch(error => console.error('Error loading staff:', error));
+        }
+
+        // Populate staff dropdowns
+        function populateStaffSelects() {
+            const staffSelect = document.getElementById('staffSelect');
+            const staffFilter = document.getElementById('staffFilter');
+            
+            staffSelect.innerHTML = '<option value="">-- Choose Staff --</option>';
+            staffFilter.innerHTML = '<option value="">All Staff</option>';
+
+            allStaff.forEach(staff => {
+                const option = document.createElement('option');
+                option.value = staff.staff_id;
+                option.textContent = `${staff.first_name} ${staff.last_name}`;
+                staffSelect.appendChild(option);
+                
+                const filterOption = option.cloneNode(true);
+                staffFilter.appendChild(filterOption);
+            });
+        }
+
+        // Load shifts
+        function loadShifts() {
+            fetch('php/api.php?action=get_staff_shifts&staff_id=0')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allShifts = data.data;
+                        applyFilters();
+                    } else {
+                        console.log('No shifts data');
+                        allShifts = [];
+                        displayShifts([]);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading shifts:', error);
+                    allShifts = [];
+                    displayShifts([]);
+                });
+        }
+
+        // Apply filters
+        function applyFilters() {
+            let filtered = allShifts;
+            
+            const staffFilter = document.getElementById('staffFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            if (staffFilter) {
+                filtered = filtered.filter(shift => shift.staff_id == staffFilter);
+            }
+
+            if (dateFilter) {
+                filtered = filtered.filter(shift => shift.shift_date === dateFilter);
+            }
+
+            currentPage = 0;
+            displayShifts(filtered);
+        }
+
+        // Display shifts
+        function displayShifts(shifts) {
+            const tbody = document.getElementById('shiftsList');
+            const start = currentPage * shiftsPerPage;
+            const end = start + shiftsPerPage;
+            const paginatedShifts = shifts.slice(start, end);
+
+            tbody.innerHTML = '';
+
+            if (paginatedShifts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7">No shifts found</td></tr>';
+                return;
+            }
+
+            paginatedShifts.forEach(shift => {
+                const staff = allStaff.find(s => s.staff_id == shift.staff_id);
+                const staffName = staff ? `${staff.first_name} ${staff.last_name}` : 'Unknown';
+                
+                const start = new Date(`2000-01-01 ${shift.start_time}`);
+                const end = new Date(`2000-01-01 ${shift.end_time}`);
+                const duration = Math.floor((end - start) / (1000 * 60)) + ' mins';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${staffName}</td>
+                    <td>${shift.shift_name}</td>
+                    <td>${new Date(shift.shift_date).toLocaleDateString()}</td>
+                    <td>${shift.start_time}</td>
+                    <td>${shift.end_time}</td>
+                    <td>${duration}</td>
+                    <td>
+                        <button class="btn btn-sm btn-edit" onclick="editShift(${shift.shift_id})">Edit</button>
+                        <button class="btn btn-sm btn-delete" onclick="deleteShift(${shift.shift_id})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            const totalPages = Math.ceil(shifts.length / shiftsPerPage);
+            document.getElementById('pageInfo').textContent = `Page ${currentPage + 1} of ${totalPages || 1}`;
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            document.getElementById('nextBtn').disabled = currentPage >= (totalPages - 1 || 0);
+        }
+
+        // Add shift
+        document.getElementById('shiftForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const shiftData = {
+                staff_id: parseInt(document.getElementById('staffSelect').value),
+                shift_name: document.getElementById('shiftName').value,
+                shift_date: document.getElementById('shiftDate').value,
+                start_time: document.getElementById('startTime').value,
+                end_time: document.getElementById('endTime').value
+            };
+
+            fetch('php/api.php?action=add_staff_shift', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(shiftData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Shift added successfully!');
+                    document.getElementById('shiftForm').reset();
+                    loadShifts();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+
+        // Edit shift
+        function editShift(shiftId) {
+            const shift = allShifts.find(s => s.shift_id === shiftId);
+            if (shift) {
+                document.getElementById('editShiftId').value = shift.shift_id;
+                document.getElementById('editShiftName').value = shift.shift_name;
+                document.getElementById('editStartTime').value = shift.start_time;
+                document.getElementById('editEndTime').value = shift.end_time;
+                document.getElementById('editModal').style.display = 'block';
+            }
+        }
+
+        // Delete shift
+        function deleteShift(shiftId) {
+            if (confirm('Are you sure you want to delete this shift?')) {
+                fetch(`php/api.php?action=delete_staff_shift&shift_id=${shiftId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Shift deleted successfully!');
+                        loadShifts();
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        }
+
+        // Event listeners
+        document.getElementById('darkModeToggle').addEventListener('click', toggleDarkMode);
+        document.getElementById('refreshBtn').addEventListener('click', loadShifts);
+        document.getElementById('staffFilter').addEventListener('change', applyFilters);
+        document.getElementById('dateFilter').addEventListener('change', applyFilters);
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentPage > 0) currentPage--;
+            applyFilters();
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            currentPage++;
+            applyFilters();
+        });
+
+        document.querySelector('.close').addEventListener('click', () => {
+            document.getElementById('editModal').style.display = 'none';
+        });
+
+        document.getElementById('editForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Edit functionality to be implemented');
+        });
+
+        document.querySelector('.hamburger').addEventListener('click', function() {
+            document.querySelector('.nav-menu').classList.toggle('active');
+        });
+
+        // Initialize
+        initializeDarkMode();
+        loadStaff();
+        loadShifts();
+    </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctors - Hospital Management System</title>
+    <link rel="stylesheet" href="css/style.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body data-page="doctors">
+    <nav class="navbar">
+        <div class="navbar-top">
+            <h1>🏥 HMS</h1>
+            <div class="navbar-right">
+                <button id="darkModeToggle" onclick="toggleDarkMode()" class="btn btn-secondary">🌙 Dark Mode</button>
+                <span id="username"></span>
+                <button onclick="handleLogout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        <div class="management-menu">
+            <a href="dashboard.html?v=6" class="menu-link"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="patients.html?v=6" class="menu-link"><i class="fas fa-users"></i> Patients</a>
+            <a href="doctors.html?v=6" class="menu-link active"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="appointments.html?v=6" class="menu-link"><i class="fas fa-calendar"></i> Appointments</a>
+            <a href="billing.html?v=6" class="menu-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+            <a href="medical-records.html?v=6" class="menu-link"><i class="fas fa-file-medical"></i> Medical Records</a>
+            <a href="prescriptions.html?v=6" class="menu-link"><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a>
+            <a href="lab-tests.html?v=6" class="menu-link"><i class="fas fa-vials"></i> Lab Tests</a>
+            <a href="rooms.html?v=6" class="menu-link"><i class="fas fa-bed"></i> Rooms & Beds</a>
+            <a href="staff.html?v=6" class="menu-link"><i class="fas fa-stethoscope"></i> Staff</a>
+            <a href="admin-panel.html?v=6" class="menu-link"><i class="fas fa-shield-alt"></i> Admin</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="page-hero">
+                <span class="eyebrow">Clinical Team</span>
+                <h2>Present your medical staff in a cleaner, more credible workspace.</h2>
+                <p>Manage doctor availability, specialization, and professional records from a page that feels more like hospital software and less like a default admin table.</p>
+                <div class="hero-tags">
+                    <span><i class="fas fa-user-md"></i> Specialist roster</span>
+                    <span><i class="fas fa-calendar-alt"></i> Availability control</span>
+                    <span><i class="fas fa-id-badge"></i> License tracking</span>
+                </div>
+            </div>
+            <div class="header">
+                <h2>Doctors Management</h2>
+                <button class="btn btn-primary" onclick="addDoctor()">Add New Doctor</button>
+            </div>
+
+            <div id="alert" class="alert"></div>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search doctors..." onkeyup="searchTable('searchInput', 'doctorTable')">
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Doctor List</h3>
+                </div>
+                <table id="doctorTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Specialization</th>
+                            <th>Availability</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="doctorTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Doctor Modal -->
+    <div id="doctorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="doctorModalTitle">Add New Doctor</h2>
+                <button class="close-btn" onclick="closeDoctorModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="doctorForm">
+                    <input type="hidden" id="doctorId">
+
+                    <div class="form-group">
+                        <label for="doctorFirstName">First Name *</label>
+                        <input type="text" id="doctorFirstName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doctorLastName">Last Name *</label>
+                        <input type="text" id="doctorLastName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doctorEmail">Email *</label>
+                        <input type="email" id="doctorEmail" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doctorPhone">Phone *</label>
+                        <input type="tel" id="doctorPhone" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doctorSpecialization">Specialization *</label>
+                        <select id="doctorSpecialization" required>
+                            <option value="">Select Specialization</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="Dermatology">Dermatology</option>
+                            <option value="General Practice">General Practice</option>
+                            <option value="Psychiatry">Psychiatry</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doctorLicense">License Number *</label>
+                        <input type="text" id="doctorLicense" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doctorAvailability">Availability *</label>
+                        <select id="doctorAvailability" required>
+                            <option value="Available">Available</option>
+                            <option value="On Leave">On Leave</option>
+                            <option value="Unavailable">Unavailable</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDoctorModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveDoctor()">Save Doctor</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js?v=2"></script>
+    <script>
+        document.getElementById('username').textContent = 'Admin';
+    </script>
+</body>
+</html>

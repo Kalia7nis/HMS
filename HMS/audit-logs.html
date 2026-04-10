@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logs - HMS</title>
+    <link rel="stylesheet" href="css/style.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-top">
+            <h1>🏥 HMS</h1>
+            <div class="navbar-right">
+                <button id="darkModeToggle" onclick="toggleDarkMode()" class="btn btn-secondary">🌙 Dark Mode</button>
+                <span id="username"></span>
+                <button onclick="handleLogout()" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        <div class="management-menu">
+            <a href="dashboard.html?v=6" class="menu-link"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="patients.html?v=6" class="menu-link"><i class="fas fa-users"></i> Patients</a>
+            <a href="doctors.html?v=6" class="menu-link"><i class="fas fa-user-md"></i> Doctors</a>
+            <a href="appointments.html?v=6" class="menu-link"><i class="fas fa-calendar"></i> Appointments</a>
+            <a href="billing.html?v=6" class="menu-link"><i class="fas fa-file-invoice-dollar"></i> Billing</a>
+            <a href="medical-records.html?v=6" class="menu-link"><i class="fas fa-file-medical"></i> Records</a>
+            <a href="staff.html?v=6" class="menu-link"><i class="fas fa-stethoscope"></i> Staff</a>
+            <a href="admin-panel.html?v=6" class="menu-link"><i class="fas fa-shield-alt"></i> Admin</a>
+        </div>
+    </nav>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Audit Logs</h1>
+        <p class="subtitle">Track all system activities and changes</p>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            <div class="filter-group">
+                <label for="actionFilter">Filter by Action:</label>
+                <select id="actionFilter">
+                    <option value="">All Actions</option>
+                    <option value="INSERT">Insert</option>
+                    <option value="UPDATE">Update</option>
+                    <option value="DELETE">Delete</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="tableFilter">Filter by Table:</label>
+                <select id="tableFilter">
+                    <option value="">All Tables</option>
+                    <option value="patients">Patients</option>
+                    <option value="doctors">Doctors</option>
+                    <option value="appointments">Appointments</option>
+                    <option value="prescriptions">Prescriptions</option>
+                    <option value="audit_logs">Audit Logs</option>
+                </select>
+            </div>
+            <button id="refreshBtn" class="btn btn-primary">Refresh</button>
+            <button id="exportBtn" class="btn btn-secondary">Export Logs</button>
+        </div>
+
+        <!-- Audit Logs Table -->
+        <div class="table-responsive">
+            <table id="auditTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Table</th>
+                        <th>Record ID</th>
+                        <th>Timestamp</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody id="auditLogs">
+                    <tr><td colspan="7">Loading audit logs...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <button id="prevBtn" class="btn">Previous</button>
+            <span id="pageInfo">Page 1</span>
+            <button id="nextBtn" class="btn">Next</button>
+        </div>
+    </div>
+
+    <!-- Modal for Details -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Audit Log Details</h2>
+            <div id="modalBody">
+                <!-- Details will be loaded here -->
+            </div>
+            <button class="btn btn-primary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <style>
+        .filters-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            min-width: 150px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            margin: 5% auto;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .close {
+            color: var(--text-primary);
+            float: right;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--accent-color, #007bff);
+        }
+
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .filters-section {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .filter-group select {
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 0.5rem !important;
+            }
+        }
+    </style>
+
+    <script>
+        let currentPage = 0;
+        let logsPerPage = 20;
+        let allLogs = [];
+
+        // Initialize dark mode
+        function initializeDarkMode() {
+            const isDark = localStorage.getItem('darkMode') === 'true';
+            if (isDark) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('darkModeToggle').innerHTML = '<i class="fas fa-sun"></i>';
+            }
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            document.getElementById('darkModeToggle').innerHTML = isDark ? 
+                '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        }
+
+        // Load audit logs
+        function loadAuditLogs() {
+            fetch('php/api.php?action=get_audit_logs&limit=1000')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allLogs = data.data;
+                        applyFilters();
+                    }
+                })
+                .catch(error => console.error('Error loading logs:', error));
+        }
+
+        // Apply filters
+        function applyFilters() {
+            let filtered = allLogs;
+            
+            const actionFilter = document.getElementById('actionFilter').value;
+            const tableFilter = document.getElementById('tableFilter').value;
+
+            if (actionFilter) {
+                filtered = filtered.filter(log => log.action === actionFilter);
+            }
+
+            if (tableFilter) {
+                filtered = filtered.filter(log => log.table_name === tableFilter);
+            }
+
+            displayLogs(filtered);
+        }
+
+        // Display logs with pagination
+        function displayLogs(logs) {
+            const tbody = document.getElementById('auditLogs');
+            const start = currentPage * logsPerPage;
+            const end = start + logsPerPage;
+            const paginatedLogs = logs.slice(start, end);
+
+            tbody.innerHTML = '';
+
+            if (paginatedLogs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7">No audit logs found</td></tr>';
+                return;
+            }
+
+            paginatedLogs.forEach(log => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${log.log_id}</td>
+                    <td>${log.user_id || 'System'}</td>
+                    <td><span class="action-badge action-${log.action.toLowerCase()}">${log.action}</span></td>
+                    <td>${log.table_name}</td>
+                    <td>${log.record_id}</td>
+                    <td>${new Date(log.timestamp).toLocaleString()}</td>
+                    <td><button class="btn btn-sm" onclick="showDetails(${log.log_id})">View</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Update pagination
+            const totalPages = Math.ceil(logs.length / logsPerPage);
+            document.getElementById('pageInfo').textContent = `Page ${currentPage + 1} of ${totalPages}`;
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages - 1;
+        }
+
+        // Show details modal
+        function showDetails(logId) {
+            const log = allLogs.find(l => l.log_id === logId);
+            if (log) {
+                const modalBody = document.getElementById('modalBody');
+                modalBody.innerHTML = `
+                    <p><strong>Log ID:</strong> ${log.log_id}</p>
+                    <p><strong>User ID:</strong> ${log.user_id || 'System'}</p>
+                    <p><strong>Action:</strong> ${log.action}</p>
+                    <p><strong>Table:</strong> ${log.table_name}</p>
+                    <p><strong>Record ID:</strong> ${log.record_id}</p>
+                    <p><strong>Timestamp:</strong> ${new Date(log.timestamp).toLocaleString()}</p>
+                    <p><strong>Old Values:</strong></p>
+                    <pre>${log.old_values ? JSON.stringify(JSON.parse(log.old_values), null, 2) : 'N/A'}</pre>
+                    <p><strong>New Values:</strong></p>
+                    <pre>${log.new_values ? JSON.stringify(JSON.parse(log.new_values), null, 2) : 'N/A'}</pre>
+                `;
+                document.getElementById('detailsModal').style.display = 'block';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('detailsModal').style.display = 'none';
+        }
+
+        // Event listeners
+        document.getElementById('darkModeToggle').addEventListener('click', toggleDarkMode);
+        document.getElementById('refreshBtn').addEventListener('click', loadAuditLogs);
+        document.getElementById('actionFilter').addEventListener('change', applyFilters);
+        document.getElementById('tableFilter').addEventListener('change', applyFilters);
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentPage > 0) currentPage--;
+            applyFilters();
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            currentPage++;
+            applyFilters();
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            let csv = 'Log ID,User ID,Action,Table,Record ID,Timestamp\n';
+            allLogs.forEach(log => {
+                csv += `${log.log_id},${log.user_id},${log.action},${log.table_name},${log.record_id},"${log.timestamp}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'audit_logs_' + new Date().toISOString().slice(0, 10) + '.csv';
+            a.click();
+        });
+
+        document.querySelector('.close').addEventListener('click', closeModal);
+        window.addEventListener('click', (event) => {
+            if (event.target === document.getElementById('detailsModal')) {
+                closeModal();
+            }
+        });
+
+        // Hamburger menu
+        document.querySelector('.hamburger').addEventListener('click', function() {
+            document.querySelector('.nav-menu').classList.toggle('active');
+        });
+
+        // Initialize
+        initializeDarkMode();
+        loadAuditLogs();
+        
+        // Refresh logs every 30 seconds
+        setInterval(loadAuditLogs, 30000);
+    </script>
+</body>
+</html>
